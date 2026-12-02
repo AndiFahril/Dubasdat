@@ -58,7 +58,8 @@ export default function AkunMenu() {
           >
             Rekap Hasil Saya
           </Link>
-          {user.role === 'admin' && <Link to="/admin" onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-slate-100">Halaman Admin</Link>}
+          {user.role === 'admin' && <Link to="/admin" onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-slate-100">Manajemen User (Admin)</Link>}
+          {(user.role === 'admin' || user.role === 'pengajar') && <Link to="/admin/rekap-nilai" onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-primary hover:bg-slate-100">Rekap Nilai Siswa</Link>}
           <Link to="/ganti-password" onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2 text-sm hover:bg-slate-100">Ganti Password</Link>
           <button
             type="button"

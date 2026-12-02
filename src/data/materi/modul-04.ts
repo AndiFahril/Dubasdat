@@ -45,6 +45,45 @@ export const modul04: ModulDetail = {
         isi: 'Bayangkan baju, kaus kaki, dan aksesori tercampur di satu laci. Setelah dipisah ke rak berlabel, kamu tahu ke mana harus mencari. Dalam basis data, kunci utama (PK) membedakan setiap baris. Kunci asing (FK) menunjuk ke baris pada tabel yang dirujuk, seperti KodeGuru pada tabel Mata Pelajaran.',
       },
     },
+    pendalaman: {
+      judul: 'Tahapan Normalisasi 1NF, 2NF, dan 3NF',
+      pengantar: 'Ikuti alur langkah demi langkah untuk mengubah tabel mentah yang penuh anomali menjadi skema 3NF yang bersih.',
+      subbagian: [
+        {
+          judul: '1. Bentuk Normal Pertama (1NF — Nilai Atomik)',
+          paragraf: [
+            'Sebuah tabel memenuhi 1NF jika setiap sel hanya berisi satu nilai tunggal (atomik), tidak ada nilai yang ditumpuk dengan koma atau kelompok berulang.',
+          ],
+          contoh: {
+            judul: 'Contoh 1NF pada Peminjaman Alat',
+            isi: 'Jika satu baris peminjaman P01 mencatat "AL01, AL02" di kolom KodeAlat dan "Obeng, Tang" di kolom NamaAlat, pecah menjadi dua baris terpisah agar setiap sel bernilai tunggal.',
+          },
+        },
+        {
+          judul: '2. Bentuk Normal Kedua (2NF — Hilangkan Ketergantungan Parsial)',
+          paragraf: [
+            'Syarat 2NF: tabel sudah 1NF, dan semua kolom non-kunci harus bergantung penuh pada seluruh Primary Key (bukan hanya sebagian dari Composite Key).',
+            'Misalnya pada PK gabungan (NoPinjam, KodeAlat), kolom NamaAlat hanya bergantung pada KodeAlat, bukan pada NoPinjam. Maka pisahkan (KodeAlat, NamaAlat) ke tabel Alat.',
+          ],
+        },
+        {
+          judul: '3. Bentuk Normal Ketiga (3NF — Hilangkan Ketergantungan Transitif)',
+          paragraf: [
+            'Syarat 3NF: tabel sudah 2NF, dan tidak ada kolom non-kunci yang bergantung pada kolom non-kunci lainnya (ketergantungan transitif).',
+            'Misalnya pada tabel Pinjam(NoPinjam, NIS, NamaSiswa), NamaSiswa bergantung pada NIS (yang bukan PK tabel Pinjam), bukan langsung pada NoPinjam. Pisahkan (NIS, NamaSiswa) ke tabel Siswa.',
+          ],
+        },
+      ],
+      tabelRingkasan: {
+        judul: 'Checklist Cepat Normalisasi',
+        header: ['Tahap', 'Masalah yang Diselesaikan', 'Tindakan'],
+        baris: [
+          ['1NF', 'Sel berisi daftar/nilai bertumpuk', 'Duplikat baris agar 1 sel = 1 nilai atomik'],
+          ['2NF', 'Ketergantungan parsial pada sebagian Composite PK', 'Pindahkan atribut yang hanya ikut sebagian kunci ke tabel sendiri'],
+          ['3NF', 'Ketergantungan transitif antar kolom non-PK', 'Pisahkan atribut penentu dan yang ditentukannya ke tabel master baru'],
+        ],
+      },
+    },
     perbandingan: {
       judul: 'Data tercampur vs data terstruktur',
       tag: 'Kasus pendaftaran mapel',

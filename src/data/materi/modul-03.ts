@@ -50,6 +50,46 @@ export const modul03: ModulDetail = {
         isi: 'Primary Key ibarat Nomor Induk Kependudukan (NIK) yang unik untuk setiap individu. Ketika kamu mendaftar sekolah, NIK tersebut dicatat di berkas sekolah sebagai Foreign Key untuk menghubungkan data pribadimu dengan data nilai tanpa perlu mengetik ulang seluruh identitasmu.',
       },
     },
+    pendalaman: {
+      judul: 'Langkah Merancang ERD yang Baik',
+      pengantar: 'Pelajari komponen ERD, pemilihan Primary Key & Foreign Key, serta cara memecah relasi Many-to-Many (N:M).',
+      subbagian: [
+        {
+          judul: '1. Entitas, Atribut, dan Relasi',
+          paragraf: [
+            'Entitas adalah objek nyata atau konsep yang datanya perlu disimpan, misalnya Siswa, Kelas, Produk, Pelanggan, atau Mata Pelajaran.',
+            'Atribut adalah ciri-ciri atau kolom yang melekat pada entitas, seperti NIS, nama, dan alamat pada entitas Siswa. Relasi menggambarkan hubungan logis antar entitas.',
+          ],
+        },
+        {
+          judul: '2. Menentukan Primary Key, Foreign Key, dan Composite Key',
+          paragraf: [
+            'Pilih atribut yang pasti unik dan tidak pernah kosong sebagai Primary Key (misalnya NIS atau id_produk, bukan nama yang bisa kembar).',
+            'Jika sebuah relasi membutuhkan gabungan dua kolom sebagai pengenal unik, gabungan itu disebut Composite Key. Kolom yang merujuk ke Primary Key tabel lain disebut Foreign Key.',
+          ],
+        },
+        {
+          judul: '3. Memecah Relasi Many-to-Many (N:M)',
+          paragraf: [
+            'Database relasional tidak bisa menyimpan relasi N:M secara langsung (misalnya satu pelanggan membeli banyak produk, dan satu produk dibeli banyak pelanggan; atau satu siswa ikut banyak ekstrakurikuler).',
+            'Solusinya adalah membuat tabel penghubung (Junction/Pivot Table), misalnya tabel transaksi atau nilai, yang menyimpan Foreign Key dari kedua entitas induk. Dengan begitu relasi N:M berubah menjadi dua relasi 1:N.',
+          ],
+          contoh: {
+            judul: 'Contoh Pemecahan N:M (Siswa ↔ Mapel)',
+            isi: 'Alih-alih menghubungkan Siswa dan Mapel secara langsung dengan N:M, buat entitas Nilai yang memiliki id_siswa (FK) dan id_mapel (FK) beserta atribut nilai.',
+          },
+        },
+      ],
+      tabelRingkasan: {
+        judul: 'Panduan Kardinalitas & Implementasi Tabel',
+        header: ['Kardinalitas', 'Arti', 'Contoh Kasus'],
+        baris: [
+          ['One-to-One (1:1)', '1 data berpasangan dengan maksimal 1 data', 'Siswa ↔ Akun Ujian'],
+          ['One-to-Many (1:N)', '1 data induk terhubung ke banyak data anak', 'Pelanggan → Pesanan, Kelas → Siswa'],
+          ['Many-to-Many (N:M)', 'Banyak ke banyak; wajib dipecah dengan Junction Table', 'Pelanggan ↔ Produk (via Transaksi)'],
+        ],
+      },
+    },
     perbandingan: {
       judul: 'Atribut Kunci: Primary Key vs Foreign Key',
       tag: 'Studi Kasus: Sistem Informasi Perpustakaan Sekolah',

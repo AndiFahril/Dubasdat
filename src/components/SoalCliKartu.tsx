@@ -1,32 +1,40 @@
 import { useState } from 'react'
-import { Play, RotateCcw, Send } from 'lucide-react'
+import { Play, RotateCcw } from 'lucide-react'
 import type { SoalCli } from '../data/kuis/types'
-import { DB_SISTEM, jalankanCli, periksaCli } from '../lib/praktikCli'
+import { DB_SISTEM, jalankanCli } from '../lib/praktikCli'
 
-type Syarat = { teks: string; ok: boolean }
-type Props = { soal: SoalCli; terkunci: boolean; onKirim: (syarat: Syarat[]) => void }
+type Props = {
+  soal: SoalCli
+  terkunci: boolean
+  nilaiAwal?: string
+  onChangeDraft: (teks: string) => void
+}
 
 // Terminal MySQL untuk soal praktik Modul 2.
-// "Jalankan" hanya menampilkan hasil di terminal. "Kirim Jawaban" menilai dan mengunci soal.
-export default function SoalCliKartu({ soal, terkunci, onKirim }: Props) {
-  const [teks, setTeks] = useState('')
+// "Jalankan" hanya menampilkan hasil di terminal. Jawaban disimpan otomatis ke draf dan dinilai saat Submit kuis.
+export default function SoalCliKartu({ soal, terkunci, nilaiAwal = '', onChangeDraft }: Props) {
+  const [teks, setTeks] = useState(nilaiAwal)
   const [transkrip, setTranskrip] = useState<string | null>(null)
 
-  const jalankan = () => setTranskrip(jalankanCli(soal, teks).transkrip)
-  const kirim = () => {
-    const hasil = periksaCli(soal, teks)
-    setTranskrip(hasil.transkrip)
-    onKirim(hasil.syarat)
+  const ubahTeks = (v: string) => {
+    setTeks(v)
+    onChangeDraft(v)
   }
+
+  const jalankan = () => setTranskrip(jalankanCli(soal, teks).transkrip)
   const database = [...DB_SISTEM, ...(soal.database ?? [])].sort()
 
   return (
     <div className="mt-4 min-w-0 space-y-3">
       <div className="flex flex-wrap gap-2 text-xs">
         <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
-          {soal.sudahLogin ? 'Terminal sudah login sebagai root (prompt mysql>)' : 'Terminal belum login, masih di shell biasa ($)'}
+          {soal.sudahLogin
+            ? 'Terminal sudah login sebagai root (prompt mysql>)'
+            : 'Terminal belum login, masih di shell biasa ($)'}
         </span>
-        <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-slate-600">Database di server: {database.join(', ')}</span>
+        <span className="rounded-full bg-slate-100 px-3 py-1 font-mono text-slate-600">
+          Database di server: {database.join(', ')}
+        </span>
       </div>
 
       <fieldset disabled={terkunci} className="min-w-0 overflow-hidden rounded-2xl border border-slate-700 bg-editor shadow-sm">
@@ -45,7 +53,7 @@ export default function SoalCliKartu({ soal, terkunci, onKirim }: Props) {
         <textarea
           id="cli-masukan"
           value={teks}
-          onChange={(e) => setTeks(e.target.value)}
+          onChange={(e) => ubahTeks(e.target.value)}
           onKeyDown={(e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
               e.preventDefault()
@@ -60,28 +68,46 @@ export default function SoalCliKartu({ soal, terkunci, onKirim }: Props) {
           className="block min-h-36 w-full resize-y bg-transparent px-4 py-3 font-mono text-[13px] leading-6 text-slate-100 caret-white outline-none placeholder:text-slate-500 disabled:opacity-75 sm:text-sm"
         />
         <div className="flex flex-wrap items-center gap-2 border-t border-slate-700 px-4 py-3">
-          <button type="button" onClick={jalankan} disabled={!teks.trim()} className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-secondary hover:bg-white disabled:cursor-not-allowed disabled:opacity-50">
+          <button
+            type="button"
+            onClick={jalankan}
+            disabled={!teks.trim()}
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-4 py-2 text-sm font-semibold text-secondary hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
             <Play size={15} /> Jalankan
           </button>
-          <button type="button" onClick={kirim} disabled={!teks.trim()} className="inline-flex items-center gap-2 rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white hover:bg-success/90 disabled:cursor-not-allowed disabled:opacity-50">
-            <Send size={15} /> Kirim Jawaban
-          </button>
-          <button type="button" onClick={() => { setTeks(''); setTranskrip(null) }} disabled={!teks && transkrip === null} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 hover:text-white disabled:cursor-not-allowed disabled:opacity-50">
+          <button
+            type="button"
+            onClick={() => {
+              ubahTeks('')
+              setTranskrip(null)
+            }}
+            disabled={!teks && transkrip === null}
+            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-slate-300 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
             <RotateCcw size={15} /> Reset
           </button>
-          <span role="status" className="text-xs text-slate-400 sm:ml-auto">{terkunci ? 'Jawaban dikunci' : 'Ctrl+Enter untuk menjalankan'}</span>
+          <span role="status" className="text-xs text-slate-400 sm:ml-auto">
+            {terkunci ? 'Jawaban sudah dikumpulkan' : 'Tersimpan otomatis ke draf • Ctrl+Enter untuk menjalankan'}
+          </span>
         </div>
       </fieldset>
 
       <section aria-label="Hasil di terminal" className="rounded-2xl border border-slate-200 bg-white p-4">
         <h3 className="text-sm font-bold">Hasil di Terminal</h3>
         {transkrip === null ? (
-          <p className="mt-3 rounded-xl bg-surface p-4 text-sm text-slate-500">Jalankan perintahmu untuk melihat hasilnya di sini.</p>
+          <p className="mt-3 rounded-xl bg-surface p-4 text-sm text-slate-500">
+            Jalankan perintahmu untuk melihat hasilnya di sini.
+          </p>
         ) : (
-          <pre className="mt-3 overflow-x-auto rounded-xl bg-editor p-4 font-mono text-xs leading-6 whitespace-pre text-green-300">{transkrip}</pre>
+          <pre className="mt-3 overflow-x-auto rounded-xl bg-editor p-4 font-mono text-xs leading-6 whitespace-pre text-green-300">
+            {transkrip}
+          </pre>
         )}
       </section>
-      <p className="text-xs text-slate-500">Setiap kali dijalankan, terminal dimulai lagi dari keadaan awal soal. Nilai diberikan per syarat setelah kamu klik Kirim Jawaban.</p>
+      <p className="text-xs text-slate-500">
+        Setiap kali dijalankan, terminal dimulai lagi dari keadaan awal soal. Jawaban dinilai saat kamu menekan tombol Submit di akhir kuis.
+      </p>
     </div>
   )
 }

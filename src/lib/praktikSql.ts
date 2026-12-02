@@ -11,7 +11,7 @@ export type KonfigSql = { jawaban: string; wajib?: SyaratSql[] }
 export type TabelHasil = { kolom: string[]; baris: SqlValue[][] }
 
 // Data tambahan untuk versi uji kedua. Hasil kueri yang benar berubah pada data ini.
-const dataUji = `
+export const dataUji = `
 INSERT INTO siswa VALUES ('2406', 'Dina', 'XI PPLG 2');
 INSERT INTO buku VALUES (5, 'Algoritma Dasar', 'Hadi Kusuma', 2022);
 INSERT INTO peminjaman VALUES (6, '2405', 3, '2026-10-10', NULL);
@@ -30,6 +30,7 @@ function bersihkan(teks: string): { sql?: string; galat?: string } {
   const sql = teks.trim().replace(/;\s*$/, '').trim()
   if (!sql) return { galat: 'Editor masih kosong. Tulis kueri SELECT terlebih dahulu.' }
   if (sql.includes(';')) return { galat: 'Gunakan satu perintah SELECT saja.' }
+  if (/--|\/\*|\brecursive\b/i.test(sql)) return { galat: 'Gunakan SELECT tanpa komentar atau rekursi.' }
   if (!/^(select|with)\b/i.test(sql)) return { galat: 'Kueri harus diawali SELECT.' }
   return { sql }
 }

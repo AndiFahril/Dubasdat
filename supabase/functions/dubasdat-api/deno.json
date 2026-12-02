@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.95.3",
+    "sql.js": "npm:sql.js@1.15.2"
+  },
+  "compilerOptions": { "checkJs": false, "strict": true }
+}

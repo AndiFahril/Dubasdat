@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowDown, ArrowLeft, ArrowRight, Check, CheckCircle2, Download, XCircle } from 'lucide-react'
 import AnalogiLemari from '../components/AnalogiLemari'
 import CekPemahaman from '../components/CekPemahaman'
+import PendalamanSection from '../components/PendalamanSection'
 import VideoPlayer from '../components/VideoPlayer'
 import { detailModul } from '../data/materi'
 import type { Materi, ModulDetail, ToolsInteraktif } from '../data/materi/types'
@@ -49,6 +50,11 @@ type Langkah = { id: string; label: string; sub: string }
 const lompat = (id: string) => {
   const pelan = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   document.getElementById(id)?.scrollIntoView({ behavior: pelan ? 'auto' : 'smooth', block: 'start' })
+  try {
+    window.history.replaceState(null, '', `#${id}`)
+  } catch {
+    /* abaikan jika history tidak tersedia */
+  }
 }
 
 /* ---------- Satu bagian dalam jalur baca ---------- */
@@ -179,6 +185,9 @@ function Isi({ id, detail, materi }: IsiProps) {
       { id: 'tonton', label: 'Tonton', sub: `Video ${materi.video.durasi}` },
       { id: 'pahami', label: 'Pahami', sub: materi.intisari.judul },
     ]
+    if (materi.pendalaman) {
+      daftar.push({ id: 'pendalaman', label: 'Pendalaman', sub: materi.pendalaman.judul })
+    }
     if (materi.toolsInteraktif) {
       daftar.push({ id: 'jelajahi', label: 'Jelajahi', sub: materi.toolsInteraktif.judul })
     }
@@ -193,6 +202,17 @@ function Isi({ id, detail, materi }: IsiProps) {
   }, [materi, gaya.label])
 
   const no = (idBagian: string) => langkah.findIndex((l) => l.id === idBagian) + 1
+
+  // Pulihkan posisi bagian dari URL hash saat halaman di-refresh
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '')
+    if (!hash) return
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(hash)
+      if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' })
+    }, 60)
+    return () => window.clearTimeout(timer)
+  }, [id])
 
   // Tandai langkah yang sedang dibaca: bagian yang melewati garis 30-40% tinggi layar
   useEffect(() => {
@@ -368,6 +388,18 @@ function Isi({ id, detail, materi }: IsiProps) {
           </Bagian>
 
           {/* Jelajahi (hanya modul dengan toolsInteraktif) */}
+          {materi.pendalaman && (
+            <Bagian
+              id="pendalaman"
+              no={no('pendalaman')}
+              label="Pendalaman"
+              judul={materi.pendalaman.judul}
+              lead={materi.pendalaman.pengantar}
+            >
+              <PendalamanSection data={materi.pendalaman} />
+            </Bagian>
+          )}
+
           {materi.toolsInteraktif && (
             <Bagian
               id="jelajahi"

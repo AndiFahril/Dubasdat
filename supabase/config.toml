@@ -1,0 +1,6 @@
+project_id = "dubasdat"
+[functions.dubasdat-api]
+enabled = true
+# Login/daftar tidak memiliki JWT. Aksi lainnya memeriksa JWT + sesi di dalam fungsi.
+verify_jwt = false
+entrypoint = "./functions/dubasdat-api/index.ts"

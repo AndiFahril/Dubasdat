@@ -50,6 +50,49 @@ export const modul02: ModulDetail = {
         isi: 'MySQL Server ibarat chef di dapur yang mengolah bahan makanan (data). phpMyAdmin adalah buku menu bergambar untuk pelanggan, sedangkan CLI adalah alat komunikasi radio khusus chef yang mengeksekusi perintah secara instan dan tanpa perantara.',
       },
     },
+    pendalaman: {
+      judul: 'Mengenal Tools & Perintah Dasar MySQL CLI',
+      pengantar: 'Pahami peran Laragon, MySQL/MariaDB, phpMyAdmin, dan kuasai sintaks perintah terminal MySQL yang akan diuji pada kuis.',
+      subbagian: [
+        {
+          judul: '1. Ekosistem Server Lokal (Laragon, MySQL, phpMyAdmin)',
+          paragraf: [
+            'Laragon adalah lingkungan pengembangan lokal terpadu yang membundel web server (Apache/Nginx), database server (MySQL/MariaDB), dan PHP dalam satu paket siap pakai.',
+            'MySQL dan MariaDB berperan sebagai RDBMS (mesin pengelola database) yang berjalan di port 3306, sedangkan phpMyAdmin adalah antarmuka grafis berbasis web (GUI) untuk mengelola database lewat browser.',
+          ],
+        },
+        {
+          judul: '2. Aturan Wajib di Terminal MySQL (CLI)',
+          paragraf: [
+            'Berbeda dengan GUI yang memakai klik tombol, di CLI setiap perintah SQL harus diakhiri tanda titik koma (;) agar segera dieksekusi oleh server.',
+          ],
+          poin: [
+            'Login dari shell biasa ($): ketik mysql -u root -p lalu tekan Enter.',
+            'Melihat daftar database: SHOW DATABASES;',
+            'Membuat database baru: CREATE DATABASE nama_db; (aman ditambahkan IF NOT EXISTS).',
+            'Memilih / mengaktifkan database sebelum membuat tabel: USE nama_db;',
+            'Menghapus database secara permanen: DROP DATABASE nama_db; (atau DROP DATABASE IF EXISTS nama_db;).',
+            'Keluar dari konsol MySQL: EXIT; atau QUIT;',
+          ],
+          contoh: {
+            judul: 'Alur Praktik CLI yang Sering Dipakai',
+            isi: 'Masuk ke MySQL, buat database perpustakaan, aktifkan, lalu periksa daftar database:',
+            kode: 'mysql -u root -p\nCREATE DATABASE db_perpustakaan;\nUSE db_perpustakaan;\nSHOW DATABASES;',
+          },
+        },
+      ],
+      tabelRingkasan: {
+        judul: 'Perintah Dasar MySQL CLI',
+        header: ['Perintah', 'Fungsi', 'Contoh'],
+        baris: [
+          ['mysql -u root -p', 'Masuk ke konsol MySQL dari terminal', 'mysql -u root -p'],
+          ['SHOW DATABASES;', 'Menampilkan semua database di server', 'SHOW DATABASES;'],
+          ['CREATE DATABASE ...;', 'Membuat database baru', 'CREATE DATABASE db_sekolah;'],
+          ['USE ...;', 'Mengaktifkan database untuk dikelola', 'USE db_sekolah;'],
+          ['DROP DATABASE ...;', 'Menghapus database beserta isinya', 'DROP DATABASE db_lama;'],
+        ],
+      },
+    },
 
     toolsInteraktif: {
       judul: 'Simulasi & Visualisasi Cara Kerja Tools DBMS',

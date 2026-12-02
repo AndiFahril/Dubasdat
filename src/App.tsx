@@ -1,5 +1,6 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import Layout from './components/Layout'
+import ErrorBoundary from './components/ErrorBoundary'
 import Beranda from './pages/Beranda'
 import Masuk from './pages/Masuk'
 import DaftarModul from './pages/DaftarModul'
@@ -12,28 +13,44 @@ import Challenge from './pages/Challenge'
 import Admin from './pages/Admin'
 import GantiPassword from './pages/GantiPassword'
 
+function HalamanTidakDitemukan() {
+  return (
+    <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <h1 className="text-2xl font-bold text-secondary">Halaman tidak ditemukan</h1>
+      <p className="mt-2 text-sm text-slate-500">Alamat halaman tidak tersedia atau telah dipindahkan.</p>
+      <Link to="/" className="mt-5 inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+        Kembali ke Beranda
+      </Link>
+    </div>
+  )
+}
+
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Beranda />} />
-        <Route path="/masuk" element={<Masuk />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/ganti-password" element={<GantiPassword />} />
+    <ErrorBoundary>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Beranda />} />
+          <Route path="/masuk" element={<Masuk />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/rekap-nilai" element={<Admin defaultTab="rekap" />} />
+          <Route path="/ganti-password" element={<GantiPassword />} />
 
-        <Route path="/modul" element={<DaftarModul />} />
-        <Route path="/modul/:id" element={<ModulHub />} />
-        <Route path="/modul/:id/materi" element={<Materi />} />
+          <Route path="/modul" element={<DaftarModul />} />
+          <Route path="/modul/:id" element={<ModulHub />} />
+          <Route path="/modul/:id/materi" element={<Materi />} />
 
-        <Route path="/simulasi" element={<Simulasi />} />
-        <Route path="/simulasi/:id" element={<Simulasi />} />
+          <Route path="/simulasi" element={<Simulasi />} />
+          <Route path="/simulasi/:id" element={<Simulasi />} />
 
-        <Route path="/kuis" element={<Kuis />} />
-        <Route path="/kuis/:id" element={<Kuis />} />
-        <Route path="/challenge/:id" element={<Challenge />} />
+          <Route path="/kuis" element={<Kuis />} />
+          <Route path="/kuis/:id" element={<Kuis />} />
+          <Route path="/challenge/:id" element={<Challenge />} />
 
-        <Route path="/rekap" element={<RekapHasilPage />} />
-      </Route>
-    </Routes>
+          <Route path="/rekap" element={<RekapHasilPage />} />
+          <Route path="*" element={<HalamanTidakDitemukan />} />
+        </Route>
+      </Routes>
+    </ErrorBoundary>
   )
 }

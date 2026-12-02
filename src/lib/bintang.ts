@@ -6,7 +6,7 @@ export const AMBANG_BINTANG = [
 ]
 export function hitungBintang(skor: number) { return AMBANG_BINTANG.find(a => skor >= a.minSkor)?.bintang ?? 0 }
 export function skorTerbaik(modulId: string): number | null { return lihatDataBelajar().data.modul[modulId]?.skor ?? null }
-// Nilai hanya disimpan lewat simpanKuisModul, yang dinilai ulang oleh PHP.
+// Nilai hanya disimpan lewat simpanKuisModul, yang dinilai ulang oleh Edge Function.
 export function bintangModul(id: string) { return hitungBintang(skorTerbaik(id) ?? 0) }
 export function totalBintang() { return lihatDataBelajar().data.capaian.bintang }
 export function bintangTerpakai() { return 0 }

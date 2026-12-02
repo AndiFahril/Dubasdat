@@ -1,65 +1,32 @@
+import type { Session } from '@supabase/supabase-js'
 import type { Pendaftaran, User } from '../context/auth'
-
-type ResponsAkun = { user?: User | null; csrf?: string | null; pesan?: string }
-let csrf: string | null = null
-
-async function baca(respons: Response): Promise<ResponsAkun> {
-  let data: ResponsAkun
-  try { data = await respons.json() as ResponsAkun }
-  catch { throw new Error('Respons backend bukan JSON. Pastikan server PHP dan proxy Vite sudah berjalan.') }
-  if (!respons.ok) throw new Error(data.pesan ?? 'Permintaan akun gagal.')
-  return data
+import { backend, supabase } from './supabase'
+type Login = { user: User; session: Pick<Session, 'access_token' | 'refresh_token'> }
+async function pasang(data: Login) {
+  const { error } = await supabase().auth.setSession(data.session)
+  if (error) throw new Error('Sesi baru belum dapat disimpan. Silakan masuk kembali.')
+  return data.user
 }
-
 export async function sesiAkun() {
-  const data = await baca(await fetch('/api/auth.php', { credentials: 'same-origin', cache: 'no-store' }))
-  csrf = data.csrf ?? null
-  return data.user ?? null
-}
-
-async function kirim(data: Record<string, string>) {
-  if (!csrf) await sesiAkun()
-  if (!csrf) throw new Error('Sesi belum siap. Muat ulang halaman.')
-  const hasil = await baca(await fetch('/api/auth.php', {
-    method: 'POST', credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-    body: JSON.stringify(data),
-  }))
-  if ('csrf' in hasil) csrf = hasil.csrf ?? null
-  return hasil
+  const { data, error } = await supabase().auth.getSession()
+  if (error) throw new Error('Sesi akun belum dapat dibaca.')
+  if (!data.session) { await backend('health', {}, undefined, true); return null }
+  try { return (await backend<{ user: User }>('sesi')).user }
+  catch (e) { await supabase().auth.signOut({ scope: 'local' }); throw e }
 }
 export async function masukAkun(nis: string, password: string) {
-  const data = await kirim({ aksi: 'login', nis, password })
-  if (!data.user) throw new Error('Profil akun tidak tersedia.')
-  return data.user
+  return pasang(await backend<Login>('login', { nis, password }, undefined, true))
 }
 export async function daftarAkun(data: Pendaftaran) {
-  const hasil = await kirim({ aksi: 'daftar', ...data })
-  return hasil.pesan ?? 'Pendaftaran berhasil. Silakan masuk.'
+  return (await backend<{ pesan: string }>('daftar', { ...data }, undefined, true)).pesan
 }
-export async function keluarAkun() { await kirim({ aksi: 'logout' }) }
-
-export async function gantiPasswordAkun(akunId: number, passwordLama: string, passwordBaru: string) {
-  const data = await kirim({ aksi: 'ganti-password', akun_id: String(akunId), password_lama: passwordLama, password_baru: passwordBaru })
-  if (!data.user) throw new Error('Profil setelah perubahan password tidak tersedia.')
-  return data.user
+export async function keluarAkun() {
+  try { if ((await supabase().auth.getSession()).data.session) await backend('logout') }
+  finally { await supabase().auth.signOut({ scope: 'local' }) }
 }
-export async function tokenFormulirAkun() {
-  if (!csrf) await sesiAkun()
-  if (!csrf) throw new Error('Sesi formulir belum siap. Muat ulang halaman.')
-  return csrf
+export async function gantiPasswordAkun(uid: number, passwordLama: string, passwordBaru: string) {
+  return pasang(await backend<Login>('ganti-password', { passwordLama, passwordBaru }, uid))
 }
-
-export async function apiBelajar<T>(userId: number, data?: Record<string, unknown>): Promise<T> {
-  if (data && !csrf) await sesiAkun()
-  const response = await fetch('/api/belajar.php', {
-    method: data ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store',
-    headers: { 'X-Account-ID': String(userId), ...(data ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf ?? '' } : {}) },
-    ...(data ? { body: JSON.stringify(data) } : {}),
-  })
-  let result: T & { pesan?: string }
-  try { result = await response.json() as T & { pesan?: string } }
-  catch { throw new Error('Respons data belajar bukan JSON. Periksa server PHP dan proxy.') }
-  if (!response.ok) throw new Error(result.pesan ?? 'Permintaan data belajar gagal.')
-  return result
+export function apiBelajar<T>(uid: number, data?: Record<string, unknown>) {
+  return backend<T>(String(data?.aksi ?? 'snapshot'), data, uid)
 }

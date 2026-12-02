@@ -18,6 +18,20 @@ export type Sisi = {
   butir: { judul: string; isi: string }[]
 }
 
+export type SubbagianMateri = {
+  judul: string
+  paragraf: string[]
+  poin?: string[]
+  contoh?: { judul: string; kode?: string; isi: string }
+}
+
+export type PendalamanMateri = {
+  judul: string
+  pengantar?: string
+  subbagian: SubbagianMateri[]
+  tabelRingkasan?: { judul: string; header: string[]; baris: string[][] }
+}
+
 export type Materi = {
   judul: string
   deskripsi: string
@@ -25,6 +39,7 @@ export type Materi = {
   estimasiMenit: number
   video: { youtubeId: string; durasi: string; slidePdf?: string }
   intisari: { judul: string; isi: string; analogi?: { judul: string; isi: string } }
+  pendalaman?: PendalamanMateri
   toolsInteraktif?: ToolsInteraktif // opsional, hanya untuk modul 2 dan modul lanjutan
   perbandingan?: { judul: string; tag?: string; pengantar: string; kiri: Sisi; kanan: Sisi }
   poin: { judul: string; daftar: { judul: string; isi: string }[] }

@@ -50,6 +50,52 @@ export const modul05: ModulDetail = {
         isi: 'Bayangkan dua lembar kertas. Lembar pertama berisi daftar siswa beserta kode jurusannya. Lembar kedua berisi daftar kode jurusan beserta nama lengkapnya. Kamu mencocokkan kode di kedua lembar untuk mendapatkan daftar siswa dengan nama jurusan. Kalau hanya mengambil yang kodenya cocok di kedua lembar, itu INNER JOIN. Kalau semua siswa tetap ditulis walau kodenya tidak ketemu di lembar kedua, itu LEFT JOIN.',
       },
     },
+    pendalaman: {
+      judul: 'Teknik Penting SQL JOIN, NULL, dan Agregasi',
+      pengantar: 'Kuasai aturan penulisan JOIN multi-tabel, penanganan nilai NULL, penghindaran kolom ambigu, serta agregasi GROUP BY.',
+      subbagian: [
+        {
+          judul: '1. Menghubungkan Lebih dari Dua Tabel',
+          paragraf: [
+            'Kamu dapat merangkai beberapa JOIN dalam satu query. Pada kasus perpustakaan, tabel peminjaman memiliki FK nis (merujuk siswa.nis) dan FK id_buku (merujuk buku.id_buku).',
+          ],
+          contoh: {
+            judul: 'JOIN 3 Tabel Perpustakaan',
+            isi: 'Menampilkan nama siswa beserta judul buku yang dipinjam:',
+            kode: 'SELECT siswa.nama, buku.judul\nFROM peminjaman\nJOIN siswa ON peminjaman.nis = siswa.nis\nJOIN buku ON peminjaman.id_buku = buku.id_buku;',
+          },
+        },
+        {
+          judul: '2. Menangani NULL dengan IS NULL (Bukan = NULL)',
+          paragraf: [
+            'NULL berarti "tidak ada nilai", sehingga perbandingan tgl_kembali = NULL selalu menghasilkan salah/kosong. Untuk menyaring data kosong, wajib gunakan IS NULL (atau IS NOT NULL untuk yang terisi).',
+            'Kombinasi LEFT JOIN dan WHERE kolom_kanan IS NULL sangat berguna untuk mencari data yang belum punya pasangan—misalnya buku yang belum pernah dipinjam.',
+          ],
+        },
+        {
+          judul: '3. Menghindari Kolom Ambigu & Menggunakan GROUP BY',
+          paragraf: [
+            'Jika dua tabel yang di-JOIN memiliki kolom bernama sama (misalnya nis ada di siswa dan peminjaman), menulis SELECT nis saja akan menimbulkan error ambigu. Selalu awali dengan nama tabel atau alias, seperti siswa.nis.',
+            'Untuk menghitung jumlah baris per kelompok (misalnya jumlah buku yang dipinjam tiap siswa), gabungkan JOIN dengan COUNT(*) dan GROUP BY, lalu urutkan dengan ORDER BY ... DESC.',
+          ],
+          contoh: {
+            judul: 'Agregasi Peminjaman Per Siswa',
+            isi: 'Menghitung total peminjaman tiap siswa dan mengambil peminjam terbanyak:',
+            kode: 'SELECT siswa.nama, COUNT(*) AS jumlah\nFROM siswa\nINNER JOIN peminjaman ON siswa.nis = peminjaman.nis\nGROUP BY siswa.nama\nORDER BY jumlah DESC\nLIMIT 1;',
+          },
+        },
+      ],
+      tabelRingkasan: {
+        judul: 'Ringkasan Klausa Penting Modul 5',
+        header: ['Klausa / Operator', 'Kegunaan', 'Catatan Penting'],
+        baris: [
+          ['ON a.fk = b.pk', 'Menghubungkan FK dengan PK saat JOIN', 'Tanpa ON yang tepat hasil bisa membengkak'],
+          ['IS NULL / IS NOT NULL', 'Memeriksa nilai kosong (NULL)', 'Jangan pernah memakai = NULL'],
+          ['tabel.kolom / alias.kolom', 'Menghilangkan ambiguitas nama kolom', 'Wajib jika dua tabel punya nama kolom sama'],
+          ['GROUP BY + COUNT(*)', 'Mengelompokkan dan menghitung jumlah baris', 'Kolom non-agregasi di SELECT masuk GROUP BY'],
+        ],
+      },
+    },
     perbandingan: {
       judul: 'INNER JOIN vs LEFT JOIN',
       tag: 'Studi Kasus: Siswa dan Jurusan',

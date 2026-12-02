@@ -43,6 +43,53 @@ export const modul01: ModulDetail = {
                 isi: 'Bayangkan lemari arsip di ruang TU sekolah. Lemari adalah basis data, laci adalah tabel (misalnya tabel siswa), map di dalam laci adalah satu baris data (satu siswa), dan label di map adalah kolom (nama, kelas, alamat). Dengan 5 dokumen, mencari map itu cepat. Tetapi dengan 10.000 dokumen yang tersebar di banyak lemari tanpa aturan, mencari satu map jadi merepotkan dan data yang sama bisa tersimpan berulang. DBMS adalah petugas arsip yang tahu persis di mana setiap map disimpan, sehingga kamu cukup bertanya dan data langsung ditemukan.',
       },
     },
+    pendalaman: {
+      judul: 'Konsep Inti & Hierarki Basis Data',
+      pengantar: 'Pelajari perbedaan data mentah dengan informasi, struktur penyusun tabel, serta fungsi utama DBMS sebelum melangkah ke kuis.',
+      subbagian: [
+        {
+          judul: '1. Data Mentah vs Informasi',
+          paragraf: [
+            'Data adalah fakta mentah yang belum diolah, seperti angka "15000", kode barang "899123", atau tanggal transaksi. Data sendiri belum cukup untuk mengambil keputusan.',
+            'Informasi adalah data yang telah diolah, dikelompokkan, atau diringkas sehingga bermakna—misalnya laporan bahwa "Susu adalah barang terlaris minggu ini".',
+          ],
+          contoh: {
+            judul: 'Contoh Kasus Minimarket',
+            isi: 'Catatan kasir "Susu, 2, 15000" adalah data mentah. Ketika DBMS menjumlahkan penjualan sepekan dan menampilkan peringkat barang terlaris, hasilnya adalah informasi.',
+          },
+        },
+        {
+          judul: '2. Hierarki Penyusun Basis Data Relasional',
+          paragraf: [
+            'Di dalam RDBMS, data disusun berjenjang agar rapi dan mudah dicari:',
+          ],
+          poin: [
+            'Field (Kolom): unit terkecil yang menyimpan satu jenis atribut, misalnya kolom nis, nama, atau id_jurusan.',
+            'Record (Baris): kumpulan beberapa field yang menggambarkan satu objek utuh, misalnya seluruh data milik satu siswa.',
+            'Tabel (File): kumpulan record sejenis, misalnya tabel tb_siswa.',
+            'Basis Data: kumpulan tabel yang saling berelasi beserta aturan integritasnya.',
+          ],
+        },
+        {
+          judul: '3. Integritas Referensial, Konkurensi, dan Independensi Data',
+          paragraf: [
+            'Selain menghilangkan redundansi dan inkonsistensi, DBMS menjaga kevalidan data dengan Foreign Key (integritas referensial). Nilai NIS pada tabel nilai tidak boleh diisi sembarang jika NIS tersebut tidak terdaftar di tabel siswa.',
+            'DBMS juga mendukung konkurensi (multi-user): staf TU dan wali kelas dapat mengakses data bersamaan secara aman, serta independensi data sehingga perubahan struktur tabel tidak langsung merusak seluruh kode aplikasi.',
+          ],
+        },
+      ],
+      tabelRingkasan: {
+        judul: 'Ringkasan Istilah Penting Modul 1',
+        header: ['Istilah', 'Arti Singkat', 'Contoh'],
+        baris: [
+          ['Field / Kolom', 'Satu jenis atribut data', 'nis, nama, alamat'],
+          ['Record / Baris', 'Satu kesatuan data milik satu objek', '(2401, "Ahmad", "XI PPLG 1")'],
+          ['Redundansi', 'Data sama tersimpan berulang di banyak tempat', 'Alamat siswa ditulis di file TU & BK'],
+          ['Inkonsistensi', 'Data sama berbeda isi karena pembaruan tidak merata', 'Alamat baru di TU, alamat lama di BK'],
+          ['Integritas Referensial', 'Aturan FK harus merujuk PK yang valid', 'NIS di tabel nilai harus ada di tb_siswa'],
+        ],
+      },
+    },
     
     perbandingan: {
       judul: 'Sistem Berkas Konvensional vs RDBMS',

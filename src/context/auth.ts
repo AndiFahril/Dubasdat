@@ -1,6 +1,16 @@
 import { createContext } from 'react'
 
-export type User = { id: number; nis: string; nama: string; kelas: string; role: 'siswa' | 'admin'; wajibGantiPassword: boolean }
+export type UserRole = 'siswa' | 'pengajar' | 'admin'
+export type User = {
+  id: number
+  nis: string
+  email?: string | null
+  nama: string
+  kelas: string
+  role: UserRole
+  isActive?: boolean
+  wajibGantiPassword: boolean
+}
 export type Pendaftaran = { nama: string; nis: string; kelas: string; password: string }
 
 export type AuthValue = {

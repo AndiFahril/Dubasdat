@@ -31,3 +31,14 @@ dist-ssr
 /.uji-*/
 /backups/
 /*.zip
+/upload-infinityfree/
+
+# Supabase CLI lokal; konfigurasi publik ada di .env.example.
+.env
+.env.*
+!.env.example
+.deno-cache/
+supabase/.temp/
+supabase/.branches/
+.supabase/
+.cli-home/
