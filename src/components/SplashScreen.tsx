@@ -3,8 +3,8 @@ import mainLogo from '../assets/branding/main-logo.webp'
 import textLogo from '../assets/branding/text-logo.webp'
 
 const KUNCI_SESI = 'edusmk-splash-seen-v1'
-const DURASI_TAMPIL_MS = 1800
-const BATAS_TUNGGU_MS = 6000
+const DURASI_TAMPIL_MS = 900
+const BATAS_TUNGGU_MS = 3500
 
 function perluSplash() {
   try { return sessionStorage.getItem(KUNCI_SESI) !== '1' } catch { return true }

@@ -3,7 +3,7 @@ import type { KasusLevel, LevelId } from '../data/levelTantangan'
 import type { HasilKuis } from './kuis'
 import type { JawabanTantangan } from '../components/TantanganLevelReview'
 
-export type DetailModul = { nilai: number; benar: number; salah: number; sebagian: number; total: number; catatan: { poin: number; pilihan?: number; syarat?: { teks: string; ok: boolean }[] }[] }
+export type DetailModul = { nilai: number; benar: number; salah: number; sebagian: number; total: number; catatan: { poin: number; pilihan?: number; teks?: string; syarat?: { teks: string; ok: boolean }[] }[] }
 export type ModulAkun = { skor: number | null; konseptual: boolean; interaktif: boolean; evaluasi: boolean; dikerjakan: boolean; detail: DetailModul | null; updatedAt: string }
 export type HasilAkunLevel = { nilai: number; benar: number; total: number; kasus: string; selesaiPada: string; durasiDetik: number; terbaik: number }
 export type RiwayatAkun = { terakhir: Partial<Record<LevelId, string>>; hasil: Partial<Record<LevelId, HasilAkunLevel>> }
@@ -20,6 +20,11 @@ const publish = (baru: Partial<typeof state>) => { state = { ...state, ...baru }
 export const lihatDataBelajar = () => state
 export const langgananDataBelajar = (f: () => void) => { pendengar.add(f); return () => { pendengar.delete(f) } }
 export function bersihkanDataBelajar() { generasi++; terakhir = null; ekor = Promise.resolve(); gagal.clear(); publish({ userId: 0, siap: false, data: kosong(), pending: 0, error: '' }) }
+export function pasangDataBelajar(uid: number, snapshot: SnapshotBelajar) {
+  if (snapshot.userId !== uid) throw new Error('Data akun tidak cocok dengan sesi.')
+  generasi++; terakhir = null; gagal.clear()
+  publish({ userId: uid, siap: true, data: snapshot, pending: 0, error: '' })
+}
 export async function muatDataBelajar(uid: number) {
   const tiket = ++generasi; terakhir = null; gagal.clear()
   publish({ userId: uid, siap: false, data: kosong(), pending: 0, error: '' })

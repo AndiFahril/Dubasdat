@@ -46,17 +46,40 @@ export async function backend<T>(
     throw new BackendError('Sesi berakhir. Silakan masuk kembali.', 'AUTH_SESSION_MISSING', 401)
   }
 
-  const r = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/dubasdat-api`, {
-    method: 'POST',
-    cache: 'no-store',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-      ...(!publik && session ? { Authorization: `Bearer ${session.access_token}` } : {}),
-      ...(akunId !== undefined ? { 'X-Account-ID': String(akunId) } : {}),
-    },
-    body: JSON.stringify({ ...data, aksi }),
-  })
+  const baseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '')
+  const apiKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+  if (!baseUrl || !apiKey) {
+    throw new BackendError(
+      'Konfigurasi Supabase (VITE_SUPABASE_URL / VITE_SUPABASE_PUBLISHABLE_KEY) belum tersedia pada build ini.',
+      'MISSING_ENV',
+    )
+  }
+
+  let r: Response
+  try {
+    r = await fetch(`${baseUrl}/functions/v1/dubasdat-api`, {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: apiKey,
+        ...(!publik && session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+        ...(akunId !== undefined ? { 'X-Account-ID': String(akunId) } : {}),
+      },
+      body: JSON.stringify({ ...data, aksi }),
+    })
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : 'Network error'
+    console.error('[Supabase Fetch Error]', {
+      target: `${baseUrl}/functions/v1/dubasdat-api`,
+      origin: window.location.origin,
+      error: detail,
+    })
+    throw new BackendError(
+      `Gagal terhubung ke server Supabase (${detail}). Periksa ALLOWED_ORIGINS atau VITE_SUPABASE_URL (${baseUrl}).`,
+      'NETWORK_OR_CORS_ERROR',
+    )
+  }
 
   let hasil: T & { pesan?: string; message?: string; code?: string }
   try {

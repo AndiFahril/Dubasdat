@@ -1,4 +1,4 @@
-import { Routes, Route, Link } from 'react-router-dom'
+import { Routes, Route, Link, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import ErrorBoundary from './components/ErrorBoundary'
 import Beranda from './pages/Beranda'
@@ -32,8 +32,13 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Beranda />} />
           <Route path="/masuk" element={<Masuk />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin" element={<Admin defaultTab="dashboard" />} />
+          <Route path="/admin/users" element={<Admin defaultTab="users" />} />
+          <Route path="/admin/materi" element={<Admin defaultTab="materi" />} />
           <Route path="/admin/rekap-nilai" element={<Admin defaultTab="rekap" />} />
+          <Route path="/guru" element={<Admin defaultTab="dashboard" />} />
+          <Route path="/guru/materi" element={<Admin defaultTab="materi" />} />
+          <Route path="/guru/rekap-nilai" element={<Admin defaultTab="rekap" />} />
           <Route path="/ganti-password" element={<GantiPassword />} />
 
           <Route path="/modul" element={<DaftarModul />} />
@@ -45,6 +50,7 @@ export default function App() {
 
           <Route path="/kuis" element={<Kuis />} />
           <Route path="/kuis/:id" element={<Kuis />} />
+          <Route path="/challenge" element={<Navigate to="/modul" replace />} />
           <Route path="/challenge/:id" element={<Challenge />} />
 
           <Route path="/rekap" element={<RekapHasilPage />} />

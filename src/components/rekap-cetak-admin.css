@@ -1,0 +1,99 @@
+.admin-print-document { display: none; }
+
+@media print {
+  @page { size: A4 landscape; margin: 12mm 14mm; }
+  body.admin-print-active { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+  body.admin-print-active > :not(.admin-print-document) { display: none !important; }
+  body.admin-print-active > .admin-print-document {
+    display: block !important;
+    width: 100%;
+    color: #0f172a;
+    background: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.4;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .admin-print-document *, .admin-print-document *::before, .admin-print-document *::after { box-sizing: border-box; }
+  .ap-header {
+    display: flex;
+    align-items: center;
+    gap: 6mm;
+    padding-bottom: 3.5mm;
+    border-bottom: 0.7mm solid #1e3a8a;
+    break-inside: avoid;
+  }
+  .ap-logo { position: relative; flex: 0 0 42mm; width: 42mm; height: 13mm; overflow: hidden; }
+  .ap-logo img { position: absolute; top: 50%; left: 0; width: 100%; height: auto; transform: translateY(-48%); }
+  .ap-header-text { flex: 1; }
+  .ap-eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 0.4px; color: #1d4ed8; margin: 0; }
+  .ap-header-text h1 { font-size: 14.5pt; font-weight: 700; margin: 1mm 0; color: #0f172a; }
+  .ap-subtitle { font-size: 8.5pt; color: #475569; margin: 0; }
+  .ap-meta {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2mm 6mm;
+    margin-top: 3.5mm;
+    padding: 2.5mm 3mm;
+    border: 0.25mm solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 1mm;
+    font-size: 8.5pt;
+    break-inside: avoid;
+  }
+  .ap-meta dt { font-size: 7.5pt; color: #64748b; }
+  .ap-meta dd { font-weight: 700; margin: 0; color: #0f172a; }
+  .ap-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 3.5mm;
+    border: 0.25mm solid #cbd5e1;
+    background: #f1f5f9;
+    break-inside: avoid;
+  }
+  .ap-summary > div { padding: 2.2mm 3mm; border-left: 0.25mm solid #cbd5e1; }
+  .ap-summary > div:first-child { border-left: 0; }
+  .ap-summary span { display: block; font-size: 7.5pt; color: #475569; }
+  .ap-summary strong { display: block; font-size: 12pt; font-weight: 700; margin-top: 0.5mm; color: #0f172a; }
+  .ap-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 4mm;
+    font-size: 8.5pt;
+  }
+  .ap-table thead { display: table-header-group; }
+  .ap-table tr { break-inside: avoid; page-break-inside: avoid; }
+  .ap-table th, .ap-table td {
+    border: 0.25mm solid #cbd5e1;
+    padding: 1.8mm 2mm;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .ap-table th { background: #e2e8f0; font-weight: 700; font-size: 8pt; color: #1e293b; text-align: center; }
+  .ap-table th.ap-left { text-align: left; }
+  .ap-center { text-align: center !important; }
+  .ap-bold { font-weight: 700; }
+  .ap-sub { display: block; font-size: 7.5pt; color: #64748b; }
+  .ap-note { margin-top: 2.5mm; font-size: 7.8pt; color: #475569; }
+  .ap-closing {
+    margin-top: 6mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20mm;
+    text-align: center;
+    font-size: 8.8pt;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ap-sign-space { height: 14mm; }
+  .ap-footer {
+    margin-top: 4mm;
+    padding-top: 2mm;
+    border-top: 0.25mm solid #cbd5e1;
+    font-size: 7.5pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+}

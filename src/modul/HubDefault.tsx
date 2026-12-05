@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { ArrowLeft, Target, TrendingUp } from 'lucide-react'
+import { ArrowLeft, ClipboardCheck, Target, TrendingUp } from 'lucide-react'
 import FaseCard from '../components/FaseCard'
 import TujuanPopup from '../components/TujuanPopup'
 import ChallengeIntroModal from '../components/ChallengeIntroModal'
+import RekapKuisModulModal from '../components/RekapKuisModulModal'
 import Bintang from '../components/Bintang'
 import { daftarModul } from '../data/modul'
-import { detailModul } from '../data/materi'
+import { useDetailModul } from '../lib/materiStore'
 import { alasanTerkunci } from '../lib/akses'
 import { bintangModul, skorTerbaik } from '../lib/bintang'
 import { hitungProgres, statusModul, type Fase } from '../lib/progres'
@@ -16,13 +17,14 @@ import { useDataBelajar } from '../lib/useDataBelajar'
 export default function HubDefault({ id }: { id: string }) {
   useDataBelajar()
   const modul = daftarModul.find((m) => m.id === id)
-  const detail = detailModul[id]
+  const { detail } = useDetailModul(id)
   const lokasi = useLocation()
 
   // Datang dari tombol "Lanjut ke Kuis" di materi atau simulasi: langsung buka pop up challenge
   const dariAlur = !!(lokasi.state as { bukaChallenge?: boolean } | null)?.bukaChallenge
   const [bukaTujuan, setBukaTujuan] = useState(() => !!detail?.tujuan && !dariAlur && !sudahLihatTujuan(id))
   const [bukaChallenge, setBukaChallenge] = useState(() => dariAlur && !alasanTerkunci(id))
+  const [bukaRekap, setBukaRekap] = useState(false)
 
   if (!modul || !detail) {
     return (
@@ -157,6 +159,13 @@ export default function HubDefault({ id }: { id: string }) {
                   {skorTerbaik(id) ?? '-'} <Bintang jumlah={bintangModul(id)} ukuran={14} />
                 </span>
               </div>
+              <button
+                type="button"
+                onClick={() => setBukaRekap(true)}
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-primary/20 bg-white px-3 py-2 text-xs font-semibold text-primary hover:bg-blue-50"
+              >
+                <ClipboardCheck size={14} /> Cek Rekap Hasil
+              </button>
             </>
           }
         />
@@ -203,6 +212,7 @@ export default function HubDefault({ id }: { id: string }) {
         judulModul={detail.judul}
         kkm={detail.fase3.kkm}
       />
+      <RekapKuisModulModal modulId={id} buka={bukaRekap} tutup={() => setBukaRekap(false)} />
     </div>
   )
 }
