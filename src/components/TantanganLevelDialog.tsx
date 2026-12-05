@@ -51,7 +51,7 @@ export default function TantanganLevelDialog({ judul, tutup, pemicuId, children 
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby={judulId} aria-describedby={petunjukId} tabIndex={-1}
         className="flex h-[calc(100dvh-1rem)] w-full min-w-0 max-w-6xl flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl outline-none sm:h-[94dvh]">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-          <div className="min-w-0"><p className="text-[10px] font-bold tracking-wide text-primary">RUANG TANTANGAN</p><h2 id={judulId} className="mt-1 text-lg font-extrabold sm:text-xl">{judul}</h2></div>
+          <div className="min-w-0"><h2 id={judulId} className="text-lg font-extrabold sm:text-xl">{judul}</h2></div>
           <button type="button" onClick={tutup} aria-label="Tutup soal tantangan" className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-secondary hover:bg-slate-50 focus-visible:outline-primary"><span className="hidden sm:inline">Tutup</span><X size={20} /></button>
         </header>
         <p id={petunjukId} className="sr-only">Studi kasus dan data pendukung berada di atas satu soal dalam pop-up ini. Setelah jawaban diperiksa, soal berikutnya muncul otomatis. Nilai dan ulasan seluruh jawaban tampil setelah soal terakhir. Tekan Escape atau tombol Tutup untuk kembali ke pilihan level.</p>

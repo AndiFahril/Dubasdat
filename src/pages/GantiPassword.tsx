@@ -10,30 +10,130 @@ export default function GantiPassword() {
   const [ulang, setUlang] = useState('')
   const [sibuk, setSibuk] = useState(false)
   const [error, setError] = useState('')
-  if (loading) return <p role="status">Memeriksa sesi…</p>
-  if (!user) return <section className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6"><h1 className="text-xl font-bold">Masuk untuk mengganti password</h1><Link to="/masuk" className="mt-4 inline-block font-semibold text-primary">Masuk ke akun</Link></section>
+
+  if (loading) {
+    return (
+      <div role="status" className="ui-card mx-auto max-w-md p-6 text-center text-sm text-muted">
+        Memeriksa sesi…
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <section className="ui-card mx-auto max-w-md p-6 text-center">
+        <h1 className="text-xl font-bold text-secondary">Masuk untuk mengganti password</h1>
+        <Link to="/masuk" className="ui-btn-primary mt-4">
+          Masuk ke akun
+        </Link>
+      </section>
+    )
+  }
+
+  const tujuanKembali = user.role === 'admin' ? '/admin' : user.role === 'pengajar' ? '/guru' : '/'
+
   async function kirim(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (sibuk) return
-    if (baru !== ulang) { setError('Ulangi password baru dengan nilai yang sama.'); return }
-    setSibuk(true); setError('')
+    if (baru !== ulang) {
+      setError('Ulangi password baru dengan nilai yang sama.')
+      return
+    }
+    setSibuk(true)
+    setError('')
     try {
       const akun = await gantiPassword(lama, baru)
-      setLama(''); setBaru(''); setUlang('')
-      navigate(akun.role === 'admin' ? '/admin' : '/', { replace: true })
-    } catch (e) { setError(e instanceof Error ? e.message : 'Password belum berhasil diganti.') }
-    finally { setSibuk(false) }
+      setLama('')
+      setBaru('')
+      setUlang('')
+      navigate(akun.role === 'admin' ? '/admin' : akun.role === 'pengajar' ? '/guru' : '/', { replace: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Password belum berhasil diganti.')
+    } finally {
+      setSibuk(false)
+    }
   }
-  const input = 'mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:bg-slate-50'
-  return <section className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h1 className="text-2xl font-extrabold">Ganti Password</h1><p className="mt-2 text-sm text-slate-500">{user.nama} · NIS {user.nis}</p>
-    {user.wajibGantiPassword && <p role="status" className="mt-4 rounded-xl bg-primary/5 p-4 text-sm leading-6 text-primary">Kamu masuk dengan password sementara. Buat password baru milikmu sebelum melanjutkan pembelajaran.</p>}
-    {error && <p role="alert" className="mt-4 rounded-xl bg-danger/10 p-3 text-sm text-danger">{error}</p>}
-    <form onSubmit={e => { void kirim(e) }} className="mt-5 space-y-4">
-      <div><label htmlFor="password-lama" className="text-sm font-semibold">Password saat ini / sementara</label><input id="password-lama" type="password" required maxLength={64} autoComplete="current-password" value={lama} onChange={e => setLama(e.target.value)} disabled={sibuk} className={input} /></div>
-      <div><label htmlFor="password-baru" className="text-sm font-semibold">Password baru</label><input id="password-baru" type="password" required minLength={12} maxLength={64} autoComplete="new-password" value={baru} onChange={e => setBaru(e.target.value)} disabled={sibuk} className={input} /><p className="mt-1 text-xs text-slate-500">Minimal 12 karakter dan berbeda dari password lama.</p></div>
-      <div><label htmlFor="ulang-password" className="text-sm font-semibold">Ulangi password baru</label><input id="ulang-password" type="password" required minLength={12} maxLength={64} autoComplete="new-password" value={ulang} onChange={e => setUlang(e.target.value)} disabled={sibuk} className={input} /></div>
-      <button type="submit" disabled={sibuk} className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white disabled:opacity-50">{sibuk ? 'Menyimpan…' : 'Simpan Password Baru'}</button>
-    </form>
-    {!user.wajibGantiPassword && <Link to={user.role === 'admin' ? '/admin' : '/'} className="mt-4 block text-center text-sm font-semibold text-primary">Kembali</Link>}
-  </section>
+
+  return (
+    <section className="ui-card mx-auto max-w-md p-6 sm:p-8">
+      <h1 className="text-2xl font-bold tracking-tight text-secondary">Ganti Password</h1>
+      <p className="mt-1.5 text-sm text-muted">
+        {user.nama} · NIS {user.nis}
+      </p>
+
+      {user.wajibGantiPassword && (
+        <p role="status" className="mt-4 rounded-[10px] border border-primary/20 bg-primary/5 p-3.5 text-sm leading-relaxed text-primary">
+          Kamu masuk dengan password sementara. Buat password baru milikmu sebelum melanjutkan.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="mt-4 rounded-[10px] border border-danger/25 bg-red-50 p-3.5 text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      <form onSubmit={(e) => void kirim(e)} className="mt-5 space-y-4">
+        <div>
+          <label htmlFor="password-lama" className="mb-1.5 block text-xs font-semibold text-secondary">
+            Password saat ini / sementara
+          </label>
+          <input
+            id="password-lama"
+            type="password"
+            required
+            maxLength={64}
+            autoComplete="current-password"
+            value={lama}
+            onChange={(e) => setLama(e.target.value)}
+            disabled={sibuk}
+            className="ui-input"
+          />
+        </div>
+        <div>
+          <label htmlFor="password-baru" className="mb-1.5 block text-xs font-semibold text-secondary">
+            Password baru
+          </label>
+          <input
+            id="password-baru"
+            type="password"
+            required
+            minLength={8}
+            maxLength={64}
+            autoComplete="new-password"
+            value={baru}
+            onChange={(e) => setBaru(e.target.value)}
+            disabled={sibuk}
+            className="ui-input"
+          />
+          <p className="mt-1 text-xs text-muted">Minimal 8 karakter dan berbeda dari password lama.</p>
+        </div>
+        <div>
+          <label htmlFor="ulang-password" className="mb-1.5 block text-xs font-semibold text-secondary">
+            Ulangi password baru
+          </label>
+          <input
+            id="ulang-password"
+            type="password"
+            required
+            minLength={8}
+            maxLength={64}
+            autoComplete="new-password"
+            value={ulang}
+            onChange={(e) => setUlang(e.target.value)}
+            disabled={sibuk}
+            className="ui-input"
+          />
+        </div>
+        <button type="submit" disabled={sibuk} className="ui-btn-primary w-full">
+          {sibuk ? 'Menyimpan…' : 'Simpan Password Baru'}
+        </button>
+      </form>
+
+      {!user.wajibGantiPassword && (
+        <Link to={tujuanKembali} className="mt-4 block text-center text-sm font-semibold text-primary hover:underline">
+          Kembali
+        </Link>
+      )}
+    </section>
+  )
 }

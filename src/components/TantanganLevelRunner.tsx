@@ -15,7 +15,7 @@ const JEDA_PINDAH_MS = 800
 function StudiKasus({ kasus }: { kasus: KasusLevel }) {
   const dataset = datasetKasus(kasus)
   return <section className={panel} aria-labelledby="judul-kasus">
-    <p className="text-[10px] font-bold tracking-wider text-primary">STUDI KASUS</p><h2 id="judul-kasus" className="mt-1 text-lg font-extrabold leading-6 sm:text-xl">{kasus.konteks.judul}</h2>
+    <h2 id="judul-kasus" className="text-lg font-extrabold leading-6 sm:text-xl">{kasus.konteks.judul}</h2>
     <p className="mt-3 text-[13px] leading-6 text-slate-600 sm:text-sm">{kasus.cerita}</p>
     <details className="mt-3 rounded-xl border border-slate-200 p-3"><summary className="cursor-pointer text-[13px] font-semibold sm:text-sm">Lihat skema database</summary>
       <pre className="mt-3 overflow-x-auto rounded-xl bg-editor p-4 font-mono text-xs leading-6 text-slate-100" tabIndex={0}>{dataset.skema}</pre>
@@ -128,8 +128,10 @@ export default function TantanganLevelRunner({ level, tutup }: { level: LevelId;
 
   return <div ref={konten} className="mx-auto min-w-0 max-w-4xl space-y-4">
     <header className={panel}>
-      <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] font-bold tracking-wider text-primary sm:text-xs">TANTANGAN {info.nama.toUpperCase()}</p><span className="text-[10px] font-semibold text-slate-500 sm:text-xs">{info.pg} pilihan ganda · {info.praktik} praktik</span></div>
-      <h1 ref={judulTampilan} tabIndex={-1} className="mt-1.5 text-xl font-extrabold leading-7 outline-none sm:text-2xl">{ulasan ? 'Hasil & Ulasan Tantangan' : `Soal ${nomor + 1} dari ${total}`}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 ref={judulTampilan} tabIndex={-1} className="text-xl font-extrabold leading-7 outline-none sm:text-2xl">{ulasan ? 'Hasil & Ulasan Tantangan' : `Soal ${nomor + 1} dari ${total}`}</h1>
+        <span className="text-[10px] font-semibold text-slate-500 sm:text-xs">{info.pg} pilihan ganda · {info.praktik} praktik</span>
+      </div>
       <p className="mt-1 text-xs leading-5 text-slate-600 sm:text-[13px]">{ulasan ? 'Lihat kembali pilihanmu, jawaban benar, dan pembahasan seluruh soal.' : 'Jawab soal untuk melanjutkan secara otomatis.'}</p>
       <progress aria-label="Progres tantangan" value={jumlah} max={total} className="mt-2 h-1.5 w-full accent-primary" />
     </header>
@@ -153,8 +155,7 @@ export default function TantanganLevelRunner({ level, tutup }: { level: LevelId;
     </> : <div className="space-y-4">
       <StudiKasus kasus={kasus} />
       <section key={`${kasus.id}:${soal.id}`} className={`${panel} min-w-0`} aria-labelledby="judul-soal-aktif">
-        <p className="text-[10px] font-bold tracking-wide text-primary sm:text-xs">SOAL {nomor + 1} · {soal.jenis === 'pilihan' ? 'PILIHAN GANDA' : 'PRAKTIK LANGSUNG'}</p>
-        <h2 ref={judulSoal} id="judul-soal-aktif" tabIndex={-1} className="mt-3 text-base font-bold leading-7 outline-none sm:text-lg">{soal.pertanyaan}</h2>
+        <h2 ref={judulSoal} id="judul-soal-aktif" tabIndex={-1} className="text-base font-bold leading-7 outline-none sm:text-lg">{soal.pertanyaan}</h2>
         {j && !j.benar && <p role="status" className="mt-3 flex items-center gap-2 rounded-xl bg-danger/10 px-3 py-2.5 text-[13px] font-semibold text-danger"><XCircle size={17} className="shrink-0" />Jawaban salah.</p>}
         {soal.jenis === 'pilihan' ? <div className="mt-4 space-y-2">{soal.pilihan.map((opsi, k) => {
           const betul = !!j && k === soal.benar

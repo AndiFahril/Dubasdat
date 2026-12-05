@@ -33,7 +33,11 @@ export function gradeModul(id, jawaban, SQL) {
         valid(typeof j.teks === 'string' && j.teks.length <= 5000)
         syarat = periksaSql(SQL, j.teks, s).syarat
       } else throw new Error('Jenis soal belum didukung.')
-      c = { poin: syarat.length ? Math.round(bank.poinPerSoal * syarat.filter(a => a.ok).length / syarat.length) : 0, syarat }
+      c = {
+        poin: syarat.length ? Math.round(bank.poinPerSoal * syarat.filter(a => a.ok).length / syarat.length) : 0,
+        syarat,
+        ...(typeof j.teks === 'string' ? { teks: j.teks } : {}),
+      }
     }
     if (c.poin >= bank.poinPerSoal) benar++
     else if (c.poin > 0) sebagian++

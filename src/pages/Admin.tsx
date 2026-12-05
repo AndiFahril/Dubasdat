@@ -1,10 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
-import { BarChart3, CheckCircle2, KeyRound, Plus, Trash2, UserCheck, UserX, Users, XCircle } from 'lucide-react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import { CheckCircle2, KeyRound, Plus, Trash2, UserCheck, UserX, XCircle } from 'lucide-react'
 import { useAuth } from '../context/useAuth'
 import type { UserRole } from '../context/auth'
 import Modal from '../components/Modal'
 import AdminRekapNilai from '../components/AdminRekapNilai'
+import AdminKelolaMateri from '../components/AdminKelolaMateri'
+import AdminDashboardRingkasan from '../components/AdminDashboardRingkasan'
 import {
   daftarSiswaAdmin,
   hapusUserAdmin,
@@ -16,15 +18,16 @@ import {
   type SiswaAdmin,
 } from '../lib/adminApi'
 
-export default function Admin({ defaultTab = 'users' }: { defaultTab?: 'users' | 'rekap' }) {
+type TabPanel = 'dashboard' | 'users' | 'materi' | 'rekap'
+
+export default function Admin({ defaultTab = 'dashboard' }: { defaultTab?: TabPanel }) {
   const { user, loading } = useAuth()
+  const lokasi = useLocation()
   const isAdmin = user?.role === 'admin' && !user.wajibGantiPassword
   const isPengajar = user?.role === 'pengajar' && !user.wajibGantiPassword
   const bolehLihatRekap = isAdmin || isPengajar
 
-  const [tabPilihan, setTabPilihan] = useState<'users' | 'rekap'>(defaultTab)
-  const tab = isPengajar ? 'rekap' : tabPilihan
-  const setTab = (t: 'users' | 'rekap') => setTabPilihan(t)
+  const tab: TabPanel = isPengajar && defaultTab === 'users' ? 'dashboard' : defaultTab
   const [notifikasi, setNotifikasi] = useState<{ tipe: 'sukses' | 'gagal'; pesan: string } | null>(null)
 
   // State Manajemen User
@@ -191,15 +194,7 @@ export default function Admin({ defaultTab = 'users' }: { defaultTab?: 'users' |
 
   if (loading) return <p className="p-6 text-center text-sm text-slate-500">Memeriksa sesi...</p>
   if (!user) {
-    return (
-      <div className="mx-auto max-w-xl p-6">
-        <h1 className="text-2xl font-bold">Masuk sebagai admin atau pengajar</h1>
-        <p className="my-4">Halaman ini hanya dapat diakses akun admin atau pengajar.</p>
-        <Link className="text-primary underline" to="/masuk">
-          Buka halaman masuk
-        </Link>
-      </div>
-    )
+    return <Navigate to="/masuk" state={{ from: lokasi.pathname }} replace />
   }
   if (!bolehLihatRekap) {
     return (
@@ -216,197 +211,209 @@ export default function Admin({ defaultTab = 'users' }: { defaultTab?: 'users' |
   const jumlahHalaman = Math.max(1, Math.ceil((daftar?.total ?? 0) / (daftar?.perPage ?? 20)))
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-6">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-secondary sm:text-3xl">
-            {tab === 'users' ? 'Manajemen Pengguna' : 'Rekap Nilai Siswa'}
+          <h1 className="text-2xl font-bold tracking-tight text-secondary sm:text-3xl">
+            {tab === 'dashboard'
+              ? isAdmin
+                ? 'Dashboard Admin'
+                : 'Dashboard Guru'
+              : tab === 'users'
+                ? 'Manajemen User'
+                : tab === 'materi'
+                  ? 'Kelola Materi'
+                  : 'Rekap Nilai Siswa'}
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {tab === 'users'
-              ? 'Kelola akun siswa, pengajar, dan admin: tambah akun, ubah role, aktif/nonaktifkan, reset password, dan hapus akun.'
-              : 'Pantau nilai kuis Modul 1–5, rata-rata, progres, dan riwayat percobaan siswa.'}
+          <p className="mt-1 text-sm text-muted">
+            {tab === 'dashboard'
+              ? `Selamat datang, ${user.nama}. Pantau statistik dan akses cepat panel.`
+              : tab === 'users'
+                ? 'Kelola akun siswa, guru, dan admin beserta hak aksesnya.'
+                : tab === 'materi'
+                  ? 'Perbarui konten materi modul atau kembalikan ke versi asli.'
+                  : 'Pantau skor Modul 1–5, detail riwayat, dan unduh laporan nilai.'}
           </p>
         </div>
 
-        <div className="flex gap-2 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => setTab('users')}
-              className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-                tab === 'users' ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              <Users size={16} /> Manajemen User
-            </button>
-          )}
+        {tab === 'users' && isAdmin && (
           <button
             type="button"
-            onClick={() => setTab('rekap')}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
-              tab === 'rekap' ? 'bg-primary text-white' : 'text-slate-600 hover:bg-slate-100'
-            }`}
+            onClick={() => {
+              setErrorTambah('')
+              setBukaTambah(true)
+            }}
+            className="ui-btn-primary shrink-0 self-start sm:self-auto"
           >
-            <BarChart3 size={16} /> Rekap Nilai Siswa
+            <Plus size={16} /> Tambah User
           </button>
-        </div>
-      </div>
+        )}
+      </header>
 
       {notifikasi && (
         <div
           role="status"
-          className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-sm ${
+          className={`flex items-center justify-between gap-3 rounded-[12px] border px-4 py-3 text-sm ${
             notifikasi.tipe === 'sukses'
-              ? 'border-success/30 bg-green-50 text-green-900'
-              : 'border-danger/30 bg-red-50 text-danger'
+              ? 'border-success/25 bg-green-50 text-green-900'
+              : 'border-danger/25 bg-red-50 text-danger'
           }`}
         >
-          <span className="flex items-center gap-2 font-semibold">
+          <span className="flex items-center gap-2 font-medium">
             {notifikasi.tipe === 'sukses' ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
             {notifikasi.pesan}
           </span>
-          <button type="button" onClick={() => setNotifikasi(null)} className="text-xs font-bold underline">
+          <button type="button" onClick={() => setNotifikasi(null)} className="text-xs font-semibold underline">
             Tutup
           </button>
         </div>
       )}
 
-      {tab === 'rekap' && uid ? (
+      {tab === 'dashboard' && uid ? (
+        <AdminDashboardRingkasan uid={uid} />
+      ) : tab === 'materi' && uid ? (
+        <AdminKelolaMateri uid={uid} />
+      ) : tab === 'rekap' && uid ? (
         <AdminRekapNilai uid={uid} />
       ) : (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <form
-              className="flex flex-1 flex-wrap items-center gap-2"
-              onSubmit={(e) => {
-                e.preventDefault()
-                setPage(1)
-                setFilter(pencarian.trim())
-              }}
-            >
+          <form
+            className="ui-card grid gap-3 p-4 md:grid-cols-12 md:items-end"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setPage(1)
+              setFilter(pencarian.trim())
+            }}
+          >
+            <div className="md:col-span-5">
+              <label htmlFor="cari-user" className="mb-1.5 block text-xs font-semibold text-muted">
+                Pencarian
+              </label>
               <input
+                id="cari-user"
                 type="search"
                 maxLength={100}
                 value={pencarian}
                 onChange={(e) => setPencarian(e.target.value)}
                 placeholder="Cari nama, NIS, email, atau kelas…"
-                className="min-w-48 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm"
+                className="ui-input"
               />
+            </div>
+            <div className="md:col-span-3">
+              <label htmlFor="filter-role" className="mb-1.5 block text-xs font-semibold text-muted">
+                Role
+              </label>
               <select
-                aria-label="Filter role"
+                id="filter-role"
                 value={roleFilter}
                 onChange={(e) => {
                   setPage(1)
                   setRoleFilter(e.target.value)
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                className="ui-input"
               >
                 <option value="semua">Semua Role</option>
                 <option value="siswa">Siswa</option>
-                <option value="pengajar">Pengajar</option>
+                <option value="pengajar">Guru</option>
                 <option value="admin">Admin</option>
               </select>
+            </div>
+            <div className="md:col-span-2">
+              <label htmlFor="filter-status" className="mb-1.5 block text-xs font-semibold text-muted">
+                Status
+              </label>
               <select
-                aria-label="Filter status"
+                id="filter-status"
                 value={statusFilter}
                 onChange={(e) => {
                   setPage(1)
                   setStatusFilter(e.target.value)
                 }}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+                className="ui-input"
               >
                 <option value="semua">Semua Status</option>
                 <option value="aktif">Aktif</option>
                 <option value="nonaktif">Nonaktif</option>
               </select>
-              <button className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-                Cari
+            </div>
+            <div className="md:col-span-2">
+              <button type="submit" className="ui-btn-primary w-full">
+                Terapkan
               </button>
-            </form>
+            </div>
+          </form>
 
-            <button
-              type="button"
-              onClick={() => {
-                setErrorTambah('')
-                setBukaTambah(true)
-              }}
-              className="inline-flex items-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
-            >
-              <Plus size={16} /> Tambah User Baru
-            </button>
-          </div>
-
-          <div aria-live="polite">
+          <div aria-live="polite" className="space-y-3">
             {memuat ? (
-              <p className="py-6 text-center text-slate-500">Memuat daftar pengguna...</p>
+              <div className="ui-card p-8 text-center text-sm text-muted">Memuat daftar pengguna…</div>
             ) : error ? (
-              <p role="alert" className="rounded-xl bg-red-50 p-4 text-danger">
+              <p role="alert" className="rounded-[12px] border border-danger/25 bg-red-50 p-4 text-sm text-danger">
                 {error}
               </p>
             ) : (
               <>
-                <p className="mb-3 text-sm text-slate-500">{daftar?.total ?? 0} pengguna ditemukan</p>
-                <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <p className="text-xs font-medium text-muted tabular-nums">{daftar?.total ?? 0} pengguna ditemukan</p>
+                <div className="ui-table-wrap">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+                    <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50/95 text-xs font-semibold uppercase tracking-wider text-muted backdrop-blur-sm">
                       <tr>
-                        <th className="p-4">Nama / Identitas</th>
-                        <th className="p-4">Kelas</th>
-                        <th className="p-4">Role</th>
-                        <th className="p-4">Status</th>
-                        <th className="p-4">Tindakan</th>
+                        <th className="px-4 py-3.5">Nama & Identitas</th>
+                        <th className="px-4 py-3.5">Kelas</th>
+                        <th className="px-4 py-3.5">Role</th>
+                        <th className="px-4 py-3.5">Status</th>
+                        <th className="px-4 py-3.5 text-right">Tindakan</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {daftar?.siswa.map((u) => {
                         const diriSendiri = u.id === uid
                         return (
-                          <tr key={u.id} className={!u.isActive ? 'bg-slate-50/80 opacity-75' : ''}>
-                            <td className="p-4">
+                          <tr key={u.id} className={`transition-colors hover:bg-slate-50/80 ${!u.isActive ? 'bg-slate-50/70 opacity-75' : ''}`}>
+                            <td className="px-4 py-3.5">
                               <div className="font-semibold text-secondary">
-                                {u.nama}{' '}
+                                {u.nama}
                                 {diriSendiri && (
-                                  <span className="ml-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-bold text-primary">
+                                  <span className="ml-2 rounded-[6px] bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
                                     Anda
                                   </span>
                                 )}
                               </div>
-                              <div className="mt-0.5 text-xs text-slate-500">
-                                NIS: {u.nis} {u.email ? `· ${u.email}` : ''}
+                              <div className="mt-0.5 text-xs text-muted tabular-nums">
+                                NIS {u.nis}
+                                {u.email ? ` · ${u.email}` : ''}
                               </div>
                             </td>
-                            <td className="p-4 text-xs">{u.kelas}</td>
-                            <td className="p-4">
+                            <td className="px-4 py-3.5 text-xs text-slate-700">{u.kelas}</td>
+                            <td className="px-4 py-3.5">
                               <select
                                 aria-label={`Role ${u.nama}`}
                                 disabled={diriSendiri}
                                 value={u.role}
                                 onChange={(e) => void gantiRole(u, e.target.value as UserRole)}
-                                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:bg-slate-100"
+                                className="h-9 rounded-[6px] border border-slate-900/15 bg-white px-2.5 text-xs font-semibold text-secondary focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
                               >
                                 <option value="siswa">Siswa</option>
-                                <option value="pengajar">Pengajar</option>
+                                <option value="pengajar">Guru</option>
                                 <option value="admin">Admin</option>
                               </select>
                             </td>
-                            <td className="p-4">
+                            <td className="px-4 py-3.5">
                               {!u.isActive ? (
-                                <span className="inline-flex rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-danger">
+                                <span className="inline-flex rounded-[6px] bg-red-50 px-2 py-0.5 text-xs font-semibold text-danger">
                                   Nonaktif
                                 </span>
                               ) : u.wajibGantiPassword ? (
-                                <span className="inline-flex rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                                <span className="inline-flex rounded-[6px] bg-amber-50 px-2 py-0.5 text-xs font-semibold text-warning">
                                   Wajib ganti password
                                 </span>
                               ) : (
-                                <span className="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-success">
+                                <span className="inline-flex rounded-[6px] bg-green-50 px-2 py-0.5 text-xs font-semibold text-success">
                                   Aktif
                                 </span>
                               )}
                             </td>
-                            <td className="p-4">
-                              <div className="flex flex-wrap gap-1.5">
+                            <td className="px-4 py-3.5">
+                              <div className="flex flex-wrap justify-end gap-1.5">
                                 {u.role !== 'admin' && (
                                   <button
                                     type="button"
@@ -417,18 +424,18 @@ export default function Admin({ defaultTab = 'users' }: { defaultTab?: 'users' |
                                       setSementara('')
                                       setErrorReset('')
                                     }}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-slate-50"
+                                    className="inline-flex min-h-9 items-center gap-1 rounded-[8px] border border-slate-900/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-slate-50"
                                   >
-                                    <KeyRound size={13} /> Reset
+                                    <KeyRound size={14} /> Reset
                                   </button>
                                 )}
                                 <button
                                   type="button"
                                   disabled={diriSendiri}
                                   onClick={() => void toggleStatus(u)}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                  className="inline-flex min-h-9 items-center gap-1 rounded-[8px] border border-slate-900/15 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
-                                  {u.isActive ? <UserX size={13} /> : <UserCheck size={13} />}
+                                  {u.isActive ? <UserX size={14} /> : <UserCheck size={14} />}
                                   {u.isActive ? 'Nonaktifkan' : 'Aktifkan'}
                                 </button>
                                 <button
@@ -440,9 +447,9 @@ export default function Admin({ defaultTab = 'users' }: { defaultTab?: 'users' |
                                     setPasswordAdminHapus('')
                                     setErrorHapus('')
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-xs font-semibold text-danger hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                  className="inline-flex min-h-9 items-center gap-1 rounded-[8px] border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
-                                  <Trash2 size={13} /> Hapus
+                                  <Trash2 size={14} /> Hapus
                                 </button>
                               </div>
                             </td>
@@ -451,26 +458,30 @@ export default function Admin({ defaultTab = 'users' }: { defaultTab?: 'users' |
                       })}
                     </tbody>
                   </table>
-                  {!daftar?.siswa.length && <p className="p-6 text-center text-slate-500">Tidak ada pengguna yang sesuai.</p>}
+                  {!daftar?.siswa.length && (
+                    <div className="p-8 text-center text-sm text-muted">
+                      Belum ada pengguna yang sesuai dengan filter pencarian.
+                    </div>
+                  )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+                <div className="flex items-center justify-between gap-3 pt-1 text-sm">
                   <button
                     type="button"
                     disabled={page <= 1}
                     onClick={() => setPage((p) => p - 1)}
-                    className="rounded-lg border px-3 py-2 disabled:opacity-40"
+                    className="ui-btn-secondary"
                   >
                     Sebelumnya
                   </button>
-                  <span>
+                  <span className="text-xs font-medium text-muted tabular-nums">
                     Halaman {page} / {jumlahHalaman}
                   </span>
                   <button
                     type="button"
                     disabled={page >= jumlahHalaman}
                     onClick={() => setPage((p) => p + 1)}
-                    className="rounded-lg border px-3 py-2 disabled:opacity-40"
+                    className="ui-btn-secondary"
                   >
                     Berikutnya
                   </button>

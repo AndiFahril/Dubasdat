@@ -41,9 +41,16 @@ const anon = () =>
 const origins = new Set(
   (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://dubasdat.netlify.app,http://localhost:5173')
     .split(',')
-    .map((v) => v.trim())
+    .map((v) => v.trim().replace(/\/+$/, ''))
     .filter(Boolean),
 )
+
+function originAllowed(origin: string) {
+  if (!origin) return true
+  if (origins.has(origin)) return true
+  if (origin.startsWith('https://dubasdat') && origin.endsWith('.vercel.app')) return true
+  return false
+}
 
 function check(ok: unknown, pesan: string, status = 422, code?: string): asserts ok {
   if (!ok) throw new ApiError(status, pesan, code)
@@ -115,8 +122,18 @@ async function signIn(p: Profile, pass: string): Promise<Session> {
   return data.session
 }
 async function registerSession(p: Profile, session: Session) {
-  const u = await rpc('app_session_start', { a: p.auth_id, s: sessionId(session.access_token), v: p.session_version })
-  return { user: u, session: { access_token: session.access_token, refresh_token: session.refresh_token } }
+  const sid = sessionId(session.access_token)
+  const u = await rpc('app_session_start', { a: p.auth_id, s: sid, v: p.session_version })
+  let data: unknown = undefined
+  if (!p.wajib_ganti_password) {
+    try {
+      const snapRes = await rpc<{ data: unknown }>('app_data', { a: p.auth_id, s: sid, aksi: 'snapshot', d: {} })
+      data = snapRes.data
+    } catch {
+      /* abaikan jika snapshot gagal; frontend dapat memuat ulang */
+    }
+  }
+  return { user: u, data, session: { access_token: session.access_token, refresh_token: session.refresh_token } }
 }
 
 // sql.js berjalan pada database latihan di memori, terpisah dari data akun PostgreSQL.
@@ -131,17 +148,18 @@ function sqlEngine() {
 
 export async function handle(req: Request): Promise<Response> {
   const origin = req.headers.get('origin') ?? ''
+  const allowed = originAllowed(origin)
   const headers: Record<string, string> = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     Vary: 'Origin',
   }
-  if (origins.has(origin)) headers['Access-Control-Allow-Origin'] = origin
+  if (origin && allowed) headers['Access-Control-Allow-Origin'] = origin
   headers['Access-Control-Allow-Headers'] = 'authorization, apikey, content-type, x-account-id, x-client-info'
   headers['Access-Control-Allow-Methods'] = 'POST, OPTIONS'
   const send = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers })
 
-  if (origin && !origins.has(origin)) return send({ pesan: 'Alamat website belum diizinkan pada backend.' }, 403)
+  if (origin && !allowed) return send({ pesan: `Alamat website (${origin}) belum diizinkan pada backend.` }, 403)
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   if (req.method !== 'POST') return send({ pesan: 'Gunakan POST.' }, 405)
 
@@ -183,6 +201,18 @@ export async function handle(req: Request): Promise<Response> {
       const { error } = await service().from('app_profiles').select('id').limit(0)
       if (error) throw new ApiError(503, error.message, error.code)
       return send({ berhasil: true, layanan: 'dubasdat-api', versi: 2 })
+    }
+
+    if (aksi === 'materi-list') {
+      const { data: rows, error: mErr } = await service().from('materi_modul').select('modul_id,data,updated_at')
+      if (mErr) throw new ApiError(500, mErr.message, mErr.code)
+      return send({
+        materi: (rows ?? []).map((r) => ({
+          modulId: r.modul_id,
+          data: r.data,
+          updatedAt: r.updated_at,
+        })),
+      })
     }
 
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
@@ -229,7 +259,14 @@ export async function handle(req: Request): Promise<Response> {
     const expected = req.headers.get('x-account-id')
     check(expected === null || expected === String(p.id), 'Akun berubah pada tab lain. Muat ulang halaman.', 409)
 
-    if (aksi === 'sesi') return send({ user: user(p) })
+    if (aksi === 'sesi') {
+      let data: unknown = undefined
+      if (!p.wajib_ganti_password) {
+        const snapRes = await rpc<{ data: unknown }>('app_data', { a: p.auth_id, s: sid, aksi: 'snapshot', d: {} })
+        data = snapRes.data
+      }
+      return send({ user: user(p), data })
+    }
     if (aksi === 'logout') {
       const { error: e } = await service().from('app_sessions').delete().eq('session_id', sid).eq('user_id', p.id)
       if (e) throw new ApiError(500, e.message, e.code)
@@ -584,6 +621,42 @@ export async function handle(req: Request): Promise<Response> {
           createdAt: r.created_at,
         })),
       })
+    }
+
+    // ==================== ADMIN / PENGAJAR: KELOLA MATERI ====================
+    if (aksi === 'materi-save' || aksi === 'materi-reset') {
+      check(p.role === 'admin' || p.role === 'pengajar', 'Akses khusus admin atau guru.', 403, 'FORBIDDEN')
+      const modulId = text(input.modulId)
+      check(/^mod-0[1-5]$/.test(modulId), 'ID modul tidak valid.')
+
+      if (aksi === 'materi-save') {
+        check(
+          input.data !== null && typeof input.data === 'object' && !Array.isArray(input.data),
+          'Data materi tidak valid.',
+        )
+        const now = new Date().toISOString()
+        const { error: upErr } = await service()
+          .from('materi_modul')
+          .upsert({ modul_id: modulId, data: input.data, updated_by: p.id, updated_at: now }, { onConflict: 'modul_id' })
+        if (upErr) throw new ApiError(400, upErr.message, upErr.code)
+
+        await service().from('admin_audit').insert({
+          admin_id: p.id,
+          siswa_id: null,
+          aksi: `ubah-materi:${modulId}`,
+        })
+        return send({ pesan: 'Materi berhasil disimpan dan langsung tampil ke siswa.', modulId, updatedAt: now })
+      }
+
+      const { error: delErr } = await service().from('materi_modul').delete().eq('modul_id', modulId)
+      if (delErr) throw new ApiError(400, delErr.message, delErr.code)
+
+      await service().from('admin_audit').insert({
+        admin_id: p.id,
+        siswa_id: null,
+        aksi: `reset-materi:${modulId}`,
+      })
+      return send({ pesan: 'Materi berhasil dikembalikan ke materi asli (default).', modulId })
     }
 
     // ==================== SISWA: BELAJAR & KUIS ====================

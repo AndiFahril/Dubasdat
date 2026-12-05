@@ -11,8 +11,7 @@ export default function TujuanPopup({ buka, tutup, judul, gambar, tujuan }: Prop
       <div className="mx-auto h-28 w-48">
         <Ilustrasi nama={gambar} className="h-full w-full" />
       </div>
-      <p className="mt-3 text-center text-xs font-bold tracking-wide text-primary">TUJUAN BELAJAR</p>
-      <h2 className="mt-1 text-center text-xl font-extrabold">{judul}</h2>
+      <h2 className="mt-3 text-center text-xl font-extrabold">{judul}</h2>
       <p className="mt-3 text-sm text-slate-600">{tujuan.sapaan}</p>
 
       <ul className="mt-3 space-y-2">

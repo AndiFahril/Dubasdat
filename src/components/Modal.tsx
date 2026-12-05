@@ -22,20 +22,20 @@ export default function Modal({ buka, tutup, lebar = 'max-w-lg', children }: Pro
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       onMouseDown={tutup}
     >
       <div
-        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-2xl bg-white p-6 shadow-xl ${lebar}`}
+        className={`ui-overlay relative max-h-[90vh] w-full overflow-y-auto p-6 ${lebar}`}
         onMouseDown={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={tutup}
-          aria-label="Tutup"
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-secondary"
+          aria-label="Tutup dialog"
+          className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-[10px] text-slate-400 transition-colors hover:bg-slate-100 hover:text-secondary focus-visible:outline-2 focus-visible:outline-primary"
         >
           <X size={18} />
         </button>

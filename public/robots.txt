@@ -1,0 +1,7 @@
+# Jangan hapus file verifikasi Google Search Console: public/google55f2f724b0f6823f.html
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /guru
+
+Sitemap: https://dubasdat.vercel.app/sitemap.xml

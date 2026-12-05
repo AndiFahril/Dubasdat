@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Award, CheckCircle2, Download, FileText, Layers, Star, XCircle } from 'lucide-react'
+import { ArrowLeft, Award, CheckCircle2, Download, Layers, Star, XCircle } from 'lucide-react'
 import { useAuth } from './context/useAuth'
 import { useDataBelajar } from './lib/useDataBelajar'
 import { hitungBintang } from './lib/bintang'
@@ -27,7 +27,7 @@ export default function RekapHasilPage() {
     <RekapCetak user={user} data={state.data} />
     <div className="flex flex-wrap items-center justify-between gap-3 text-sm"><Link to="/" className="inline-flex items-center gap-2 font-semibold text-primary"><ArrowLeft size={16} />Kembali ke Beranda</Link><span className="text-xs text-slate-500">NIS {user.nis} · Akun #{user.id}</span></div>
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center justify-between gap-5 bg-secondary p-5 text-white sm:p-7"><div><p className="inline-flex items-center gap-2 text-xs font-semibold text-blue-200"><FileText size={15} />LAPORAN HASIL AKUMULASI 5 MODUL</p><h1 className="mt-2 text-xl font-extrabold sm:text-2xl">Rekapitulasi Progres Keseluruhan</h1><p className="mt-2 text-sm text-slate-300">Perolehan nilai, bintang, dan ketuntasan belajar akunmu.</p></div><div><p className="text-xs text-slate-400">Siswa Pengguna</p><p className="mt-1 text-sm font-bold">{user.nama}</p><p className="mt-1 text-xs text-slate-300">{user.kelas} · NIS {user.nis}</p></div></header>
+      <header className="flex flex-wrap items-center justify-between gap-5 bg-secondary p-5 text-white sm:p-7"><div><h1 className="text-xl font-extrabold sm:text-2xl">Rekapitulasi Progres Keseluruhan</h1><p className="mt-2 text-sm text-slate-300">Perolehan nilai, bintang, dan ketuntasan belajar akunmu.</p></div><div><p className="text-xs text-slate-400">Siswa Pengguna</p><p className="mt-1 text-sm font-bold">{user.nama}</p><p className="mt-1 text-xs text-slate-300">{user.kelas} · NIS {user.nis}</p></div></header>
       <div className="space-y-5 p-5 sm:p-7">
         <div className="rounded-xl border border-slate-100 bg-surface p-6 text-center"><p className="text-sm font-bold text-primary">{tuntas === 5 ? 'SELURUH MODUL TUNTAS' : `KETUNTASAN ${ketuntasan}%`}</p><div className="mt-4 flex items-center justify-center gap-2"><Star size={34} className="fill-amber-400 text-amber-400" /><span className="text-4xl font-extrabold">{state.data.capaian.bintang}<span className="text-xl text-slate-400"> / 20</span></span></div><p className="mt-3 text-sm text-slate-600">{state.data.capaian.poin} / 500 poin modul · Rata-rata lima modul {(state.data.capaian.poin / 5).toFixed(1)}</p><p className="mt-2 text-xs text-slate-500">{dikerjakan} modul dikerjakan · {tuntas} dari 5 modul tuntas</p></div>
         <div className="grid gap-3 sm:grid-cols-3">{[

@@ -34,18 +34,29 @@ export default function Kuis() {
   }, [id, navigate])
 
   return <div className="space-y-6">
-    <header className={`${panel} rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm !bg-blue-300`}>
+    <header className="ui-card border-primary/15 bg-gradient-to-br from-primary/[0.06] via-white to-white p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-5">
-        <div className="max-w-2xl"><p className="text-xs font-bold tracking-wide text-black">UJI KEMAMPUAN BASIS DATA</p><h1 className="mt-2 text-3xl font-extrabold text-white">Tantangan Studi Kasus</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-50">Pilih Easy, Medium, atau Hard sesuai capaian kuis modulmu. Setiap sesi memuat satu studi kasus acak dan soal yang saling berkaitan, dari pilihan ganda sampai praktik langsung.</p>
+        <div className="max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight text-secondary">Tantangan Studi Kasus</h1>
+          <p className="mt-2.5 text-sm leading-relaxed text-muted">
+            Pilih Easy, Medium, atau Hard sesuai capaian kuis modulmu. Setiap sesi memuat satu studi kasus acak dan soal yang saling berkaitan, dari pilihan ganda sampai praktik langsung.
+          </p>
         </div>
-        <button type="button" onClick={() => setSyarat(true)} aria-haspopup="dialog" className="inline-flex items-center gap-2 rounded-xl border border-primary/20 bg-white px-4 py-3 text-sm font-semibold text-primary"><Trophy size={18} />Syarat akses</button>
+        <button type="button" onClick={() => setSyarat(true)} aria-haspopup="dialog" className="ui-btn-secondary">
+          <Trophy size={18} className="text-primary" /> Syarat akses
+        </button>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <span className="inline-flex items-center gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm font-bold text-amber-700"><Star size={18} />{capaian.bintang} Bintang</span>
-        <span className="rounded-xl bg-white px-4 py-3 text-sm font-bold text-primary">{capaian.poin} Poin Modul</span>
+      <div className="mt-5 flex flex-wrap items-center gap-3 tabular-nums">
+        <span className="inline-flex items-center gap-2 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-bold text-amber-800">
+          <Star size={17} className="fill-amber-400 text-amber-500" /> {capaian.bintang} Bintang
+        </span>
+        <span className="rounded-[10px] border border-primary/20 bg-primary/10 px-4 py-2.5 text-sm font-bold text-primary">
+          {capaian.poin} Poin Modul
+        </span>
       </div>
-      <p className="mt-3 text-xs leading-5 text-white">Syarat akses memakai akumulasi capaian kuis modul. Bintang tidak dipotong. Kamu boleh langsung membuka level mana pun yang memenuhi syarat.</p>
+      <p className="mt-3 text-xs leading-5 text-muted">
+        Syarat akses memakai akumulasi capaian kuis modul. Bintang tidak dipotong. Kamu boleh langsung membuka level mana pun yang memenuhi syarat.
+      </p>
     </header>
     <div className="grid gap-5 lg:grid-cols-3">
       {levelIds.map(level => {

@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { AlertTriangle, ArrowLeft, CheckCircle2, RotateCcw, Send, Trophy, XCircle } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, ClipboardCheck, RotateCcw, Send, Trophy, XCircle } from 'lucide-react'
 import Bintang from '../components/Bintang'
 import ErdCanvas, { type ErdAwal } from '../components/ErdCanvas'
 import Modal from '../components/Modal'
+import RekapKuisModulModal from '../components/RekapKuisModulModal'
 import SoalCliKartu from '../components/SoalCliKartu'
 import SoalNormalisasiKartu from '../components/SoalNormalisasiKartu'
 import SoalSqlKartu from '../components/SoalSqlKartu'
 import { daftarModul } from '../data/modul'
-import { detailModul } from '../data/materi'
+import { useDetailModul } from '../lib/materiStore'
 import { daftarChallenge } from '../data/kuis/index'
 import type { Challenge as DataChallenge } from '../data/kuis/types'
 
@@ -135,6 +136,7 @@ export default function Challenge() {
   useDataBelajar()
   const { id = '' } = useParams()
   const modul = daftarModul.find((m) => m.id === id)
+  const { detail } = useDetailModul(id)
   const challenge = daftarChallenge[id]
 
   if (loading) return <p role="status" className="p-6 text-center text-sm text-slate-500">Memuat data akun…</p>
@@ -180,8 +182,8 @@ export default function Challenge() {
       key={`${user.id}:${id}`}
       userId={user.id}
       modulId={id}
-      judulModul={detailModul[id]?.judul ?? modul.judul}
-      kkm={detailModul[id]?.fase3.kkm ?? 75}
+      judulModul={detail?.judul ?? modul.judul}
+      kkm={detail?.fase3.kkm ?? 75}
       challenge={challenge}
     />
   )
@@ -206,6 +208,7 @@ function Runner({ userId, modulId, judulModul, kkm, challenge }: RunnerProps) {
   const [menyimpan, setMenyimpan] = useState(false)
   const [gagalSimpan, setGagalSimpan] = useState('')
   const [konfirmasiBuka, setKonfirmasiBuka] = useState(false)
+  const [rekapBuka, setRekapBuka] = useState(false)
   const [percobaan, setPercobaan] = useState(0)
   const erdRef = useRef<Record<number, Erd>>({})
 
@@ -328,16 +331,24 @@ function Runner({ userId, modulId, judulModul, kkm, challenge }: RunnerProps) {
 
   return (
     <div className={`mx-auto space-y-5 ${lebar}`}>
-      <Link
-        to={`/modul/${modulId}`}
-        className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-      >
-        <ArrowLeft size={16} /> Kembali ke Modul
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          to={`/modul/${modulId}`}
+          className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+        >
+          <ArrowLeft size={16} /> Kembali ke Modul
+        </Link>
+        <button
+          type="button"
+          onClick={() => setRekapBuka(true)}
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-primary shadow-sm hover:bg-slate-50"
+        >
+          <ClipboardCheck size={16} /> Cek Rekap Hasil
+        </button>
+      </div>
 
       <header>
-        <p className="text-xs font-bold tracking-wide text-primary">KUIS MODUL</p>
-        <h1 className="mt-1 text-3xl font-extrabold">{challenge.judul}</h1>
+        <h1 className="text-3xl font-extrabold">{challenge.judul}</h1>
         <p className="mt-1 text-sm text-slate-500">{judulModul}</p>
         {challenge.pengantar && <p className="mt-2 text-sm leading-6 text-slate-600">{challenge.pengantar}</p>}
       </header>
@@ -686,6 +697,8 @@ function Runner({ userId, modulId, judulModul, kkm, challenge }: RunnerProps) {
           </button>
         </div>
       </Modal>
+
+      <RekapKuisModulModal modulId={modulId} buka={rekapBuka} tutup={() => setRekapBuka(false)} />
     </div>
   )
 }
